@@ -1,0 +1,23 @@
+# Jupyter Notebooks 依赖
+# Python >= 3.10
+
+# Jupyter核心
+jupyter>=7.0
+notebook>=7.0
+jupyterlab>=4.0
+
+# Stata内核
+stata_kernel>=1.12
+
+# 数据处理与可视化
+pandas>=2.0
+numpy>=1.24
+matplotlib>=3.7
+seaborn>=0.12
+plotly>=5.15
+
+# LaTeX与文档
+nbconvert>=7.0
+
+# 实用工具
+ipywidgets>=8.0

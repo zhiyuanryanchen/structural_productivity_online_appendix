@@ -1,0 +1,245 @@
+\documentclass[UTF8,zihao=-4,fontset=none]{ctexart}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,longtable,array}
+\usepackage{geometry}
+\usepackage{hyperref}
+\geometry{a4paper,margin=25mm}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{}
+\IfFontExistsTF{Songti SC}{\setCJKmainfont{Songti SC}}{}
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+
+\title{《生产率的结构估计与应用》线上附录}
+\author{陈志远}
+\date{2026年5月}
+
+\begin{document}
+\maketitle
+
+\section*{说明}
+
+本线上附录集中放置正文之外的证明、补充解释、有限样本实验设计和估计程序说明。书稿正文只保留与论证直接相关的识别逻辑、估计对象和经济解释；不影响正文主线的代数推导、程序入口、图表生成说明和扩展模拟统一置于本文件及同一目录下的 \texttt{code/} 文件夹。线上附录随配套 GitHub 仓库维护，后续版本可在不改变书稿页码的情况下补充复现材料。
+
+\tableofcontents
+
+\section{线上附录 A:证明与代数推导}
+
+\subsection{A.1 OLS 在内生投入下的偏误极限}
+
+考虑正文第 2 章的对数线性生产函数
+\[
+y = \beta_k k+\beta_l l+\omega .
+\]
+令 \(X=(k,l)'\)、\(\boldsymbol{\beta}=(\beta_k,\beta_l)'\)。若研究者直接以 OLS 估计 \(y=X'\boldsymbol{\beta}+\omega\)，则在通常矩条件存在且 \(\mathbb{E}(XX')\) 可逆时，
+\[
+\text{plim}\,\hat{\boldsymbol{\beta}}
+=\boldsymbol{\beta}+\left[\mathbb{E}(XX')\right]^{-1}\mathbb{E}(X\omega).
+\]
+记
+\[
+\mathbb{E}(XX')=
+\begin{pmatrix}
+\operatorname{Var}(k) & \operatorname{Cov}(k,l)\\
+\operatorname{Cov}(k,l) & \operatorname{Var}(l)
+\end{pmatrix},
+\qquad
+\mathbb{E}(X\omega)=
+\begin{pmatrix}
+\operatorname{Cov}(k,\omega)\\
+\operatorname{Cov}(l,\omega)
+\end{pmatrix},
+\]
+并令
+\[
+\Delta=\operatorname{Var}(k)\operatorname{Var}(l)-[\operatorname{Cov}(k,l)]^2.
+\]
+由二阶矩阵求逆公式可得
+\[
+\left[\mathbb{E}(XX')\right]^{-1}
+=\frac{1}{\Delta}
+\begin{pmatrix}
+\operatorname{Var}(l) & -\operatorname{Cov}(k,l)\\
+-\operatorname{Cov}(k,l) & \operatorname{Var}(k)
+\end{pmatrix}.
+\]
+因此，
+\[
+\text{plim}(\hat\beta_k-\beta_k)
+=
+\frac{\operatorname{Var}(l)\operatorname{Cov}(k,\omega)
+-\operatorname{Cov}(k,l)\operatorname{Cov}(l,\omega)}{\Delta},
+\]
+\[
+\text{plim}(\hat\beta_l-\beta_l)
+=
+\frac{\operatorname{Var}(k)\operatorname{Cov}(l,\omega)
+-\operatorname{Cov}(k,l)\operatorname{Cov}(k,\omega)}{\Delta}.
+\]
+这说明内生投入偏误不是单个投入与生产率相关性的简单函数，而取决于投入之间协方差结构与生产率相关性的共同作用。
+
+\subsection{A.2 LP 第一阶段劳动弹性不可识别的证明}
+
+以 LP/ACF 讨论中的第一阶段为例，设生产函数为
+\[
+y_{it}=\beta_l l_{it}+\beta_k k_{it}+\omega_{it}+\varepsilon_{it}.
+\]
+若中间投入需求 \(m_{it}=m_t(k_{it},\omega_{it})\) 对生产率严格单调，则存在反函数
+\[
+\omega_{it}=f_t(k_{it},m_{it}).
+\]
+第一阶段可写为
+\[
+y_{it}=\beta_l l_{it}+\phi_t(k_{it},m_{it})+\varepsilon_{it},
+\]
+其中
+\[
+\phi_t(k,m)=\beta_k k+f_t(k,m).
+\]
+ACF 批判的关键在于，若劳动在同一信息集下选择，劳动需求可写为
+\[
+l_{it}=h_t(k_{it},\omega_{it})
+=h_t(k_{it},f_t(k_{it},m_{it}))
+\equiv H_t(k_{it},m_{it}).
+\]
+也就是说，劳动本身是 \((k_{it},m_{it})\) 的函数。对于任意替代值 \(\tilde{\beta}_l\)，定义
+\[
+\tilde{\phi}_t(k,m)
+=\phi_t(k,m)+(\beta_l-\tilde{\beta}_l)H_t(k,m).
+\]
+则
+\[
+\beta_l l_{it}+\phi_t(k_{it},m_{it})
+=\tilde{\beta}_l l_{it}+\tilde{\phi}_t(k_{it},m_{it}).
+\]
+因此，第一阶段数据只能识别复合项，不能单独识别劳动弹性。劳动弹性的识别必须依赖第二阶段的动态矩条件、额外工具变量或其他行为限制。
+
+\subsection{A.3 多产品生产函数的不可识别性}
+
+考虑多产品企业 \(i\) 在时期 \(t\) 生产产品 \(j\)。若产品层面投入不可观测，研究者只观察企业总投入 \(X_{it}\) 和产品产出 \(Q_{ijt}\)。以 Cobb-Douglas 技术为例，
+\[
+Q_{ijt}
+=\exp(\omega_{ijt})
+K_{ijt}^{\beta_K}L_{ijt}^{\beta_L}M_{ijt}^{\beta_M},
+\qquad
+K_{ijt}=\alpha^K_{ijt}K_{it},
+\]
+劳动和中间投入同理。代入后，
+\[
+\ln Q_{ijt}
+=\omega_{ijt}
++\beta_K\ln K_{it}+\beta_L\ln L_{it}+\beta_M\ln M_{it}
++\beta_K\ln\alpha^K_{ijt}
++\beta_L\ln\alpha^L_{ijt}
++\beta_M\ln\alpha^M_{ijt}.
+\]
+若 \(\alpha^X_{ijt}\) 不可观测，则任意一组替代弹性 \(\tilde{\boldsymbol{\beta}}\) 与满足加总约束的替代分配 \(\tilde{\boldsymbol{\alpha}}_{ijt}\) 都可通过重新定义
+\[
+\tilde{\omega}_{ijt}
+=\ln Q_{ijt}
+-\tilde{\beta}_K\ln(\tilde{\alpha}^K_{ijt}K_{it})
+-\tilde{\beta}_L\ln(\tilde{\alpha}^L_{ijt}L_{it})
+-\tilde{\beta}_M\ln(\tilde{\alpha}^M_{ijt}M_{it})
+\]
+生成同一组观测产出。这给出了规模不可识别性的基本构造。
+
+位置不可识别性可由单一投入情形说明。若
+\[
+Q_{ijt}=\exp(\omega_{ijt})(\alpha^L_{ijt}L_{it})^{\beta_L},
+\]
+则对任意常数 \(c\)，令
+\[
+\tilde{\omega}_{ijt}=\omega_{ijt}+c,
+\qquad
+\tilde{\alpha}^L_{ijt}=\alpha^L_{ijt}\exp(-c/\beta_L),
+\]
+即可保持
+\[
+\tilde{\omega}_{ijt}+\beta_L\ln\tilde{\alpha}^L_{ijt}
+=\omega_{ijt}+\beta_L\ln\alpha^L_{ijt}.
+\]
+因此，仅凭企业总投入和产品产出，产品生产率水平与投入分配基准不能唯一确定。
+
+\subsection{A.4 动态处理效应中 CATT 的识别}
+
+设处理状态为 \(D_{it}\in\{0,1\}\)，生产率潜在路径为 \(\omega_{it}(d)\)。对已经接受处理的企业，事件时间 \(\ell\) 的条件处理组平均处理效应可写为
+\[
+\operatorname{CATT}_{\ell}(\omega)
+=\mathbb{E}\left[\omega_{i,t+\ell}(1)-\omega_{i,t+\ell}(0)
+\mid D_{it}=1,\omega_{it}=\omega\right].
+\]
+其中 \(\omega_{i,t+\ell}(1)\) 可由处理后样本路径观察或估计，而 \(\omega_{i,t+\ell}(0)\) 是未处理反事实。识别需要两个条件。第一，状态恢复条件要求生产函数估计已经给出可比较的生产率状态。第二，条件平行趋势或结构转移限制要求，在给定当前状态和协变量后，未处理创新分布可由未处理样本外推到处理企业：
+\[
+\xi_{i,t+1}(0)\perp D_{it}
+\mid \omega_{it},X_{it}.
+\]
+若未处理转移函数为
+\[
+\omega_{i,t+1}(0)=h_0(\omega_{it},X_{it})+\xi_{i,t+1}(0),
+\]
+则可用未处理样本估计 \(h_0\) 与创新分布，并从处理企业的处理前状态出发模拟未处理反事实路径。由此得到 \(\omega_{i,t+\ell}(0)\) 的条件期望，从而识别 \(\operatorname{CATT}_{\ell}(\omega)\)。这一识别结果依赖状态恢复和创新分布可迁移性，而不是普通事件研究中的无条件平行趋势。
+
+\section{线上附录 B:补充说明与有限样本实验}
+
+\subsection{B.1 统一数据生成过程}
+
+有限样本实验统一采用企业层面面板数据生成过程。基准生产函数为
+\[
+y_{it}=\beta_k k_{it}+\beta_l l_{it}+\omega_{it}+\varepsilon_{it},
+\]
+生产率遵循一阶马尔可夫过程
+\[
+\omega_{it}=\rho\omega_{i,t-1}+\xi_{it}.
+\]
+劳动或中间投入可在观察当期生产率后选择，资本则由前期投资决定。通过改变 \(\rho\)、投入调整成本、测量误差和样本长度，可以分别考察 OLS、FE/FD、IV、OP、LP、ACF 与 GNR 在不同信息结构下的有限样本表现。
+
+\subsection{B.2 参数校准与外生冲击设定}
+
+参数校准遵循三个原则。第一，弹性参数应落在制造业和能源行业常见经验范围内。第二，生产率持久性、测量误差和投入调整成本应覆盖从低摩擦到高摩擦的若干情形。第三，外生冲击需要与正文中的识别假设一一对应。例如，IV 实验中的工具变量必须影响投入但不直接进入生产率；OP 实验中的投资必须满足严格单调性；动态处理效应实验中的未处理创新分布必须能够在处理组与对照组之间进行条件外推。
+
+\subsection{B.3 有限样本比较的报告口径}
+
+线上附录中的有限样本比较不用于替代正文的识别论证。报告时应至少给出四类信息：估计量偏误、均方误差、覆盖率和失败率。对于非线性 GMM 或代理变量方法，还应报告收敛失败、弱工具诊断和边界解比例。若某种方法在特定设定下表现较好，解释应回到其识别假设是否被数据生成过程满足，而不是将模拟结果写成无条件的方法排序。
+
+\subsection{B.4 图表与补充数值结果}
+
+补充图表用于展示正文不宜展开的数值细节，包括偏误曲面、估计量分布、工具变量强度诊断、反事实路径扇形图和稳健性表格。所有图表应在标题或注释中说明对应章节、数据生成过程、样本规模、重复次数和随机种子。若图表来自受限数据，线上仓库只发布合成示例与生成脚本，不发布原始保密数据。
+
+\section{线上附录 C:估计程序、代码仓库与数据说明}
+
+\subsection{C.1 仓库结构}
+
+线上附录目录包含两个核心对象：
+\[
+\texttt{online\_appendix.tex}
+\qquad\text{和}\qquad
+\texttt{code/}.
+\]
+前者给出证明、补充说明和程序组织原则；后者保留各章脚本、模拟入口、Stata 示例、Python notebook 和图表生成程序。由于代码目录来自修订过程中的历史版本，部分子目录名称保留旧章号。线上附录的 \texttt{README.md} 给出旧目录名与当前 13 章结构的对应关系。
+
+\subsection{C.2 各章估计程序入口}
+
+\begin{longtable}{p{0.16\textwidth}p{0.28\textwidth}p{0.44\textwidth}}
+\toprule
+当前章节 & 代码目录 & 说明 \\
+\midrule
+\endfirsthead
+\toprule
+当前章节 & 代码目录 & 说明 \\
+\midrule
+\endhead
+第 2--5 章 & \texttt{code/chapter02-mc/}, \texttt{code/chapter03-classical/}, \texttt{code/chapter04-op/}, \texttt{code/chapter05-lp-acf/} & 传统估计、代理变量方法与统一有限样本平台。 \\
+第 6 章 & \texttt{code/chapter11-multiproduct/} & 多产品企业投入分配与 GMM 估计的历史入口。 \\
+第 7 章 & \texttt{code/chapter06-generator/} & 发电机组生产函数估计与合成数据示例。 \\
+第 8 章 & \texttt{code/chapter08-endogenous/} & 内生生产率演化与事后回归偏误比较。 \\
+第 9 章 & \texttt{code/chapter07-diagonal-mp/} & 对角化马尔可夫过程与动态处理效应模拟。 \\
+第 10 章 & \texttt{code/chapter09-digitalization/} & 数字化处理效应的合成示例与图表入口。 \\
+全书 & \texttt{code/stata/}, \texttt{code/notebooks/} & Stata 批处理脚本与交互式 notebook。 \\
+\bottomrule
+\end{longtable}
+
+\subsection{C.3 数据公开与受限数据}
+
+线上仓库原则上只发布可公开数据、合成数据和复现脚本。涉及企业微观数据、机组级调度数据、商业数据库或受限许可数据的章节，不在仓库中发布原始数据；相应目录只提供变量说明、合成样本、估计程序骨架和图表生成模板。读者若使用自有数据复现，应先确认变量定义、样本筛选、价格平减和行业分类与正文保持一致。
+
+\end{document}
